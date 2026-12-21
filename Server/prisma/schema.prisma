@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model users {
+  id      Int       @id @default(autoincrement()) @db.UnsignedInt
+  email   String    @db.MediumText
+  sub     Decimal   @default(0) @db.Decimal(25, 0)
+  admin   Int       @default(0) @db.TinyInt
+  apikeys apikeys[]
+  chats   chats[]
+}
+
+model chats {
+  id           Int        @id @default(autoincrement()) @db.UnsignedInt
+  userId       Int?       @db.UnsignedInt
+  title        String     @db.Text
+  lastUpdate   DateTime   @default(now()) @updatedAt
+  pinned       Int        @default(0) @db.TinyInt
+  usingContext Int        @default(0) @db.TinyInt
+  users        users?     @relation(fields: [userId], references: [id], onDelete: Cascade, map: "userId")
+  messages     messages[]
+
+  @@index([userId], map: "userId")
+}
+
+model messages {
+  id      Int           @id @default(autoincrement()) @db.UnsignedInt
+  chatId  Int           @default(0) @db.UnsignedInt
+  role    messages_role
+  content String        @db.LongText
+  created DateTime      @default(dbgenerated("(now())")) @db.DateTime(0)
+  images  String?       @db.LongText
+  chats   chats         @relation(fields: [chatId], references: [id], onDelete: Cascade, map: "FK_messages_chats")
+
+  @@index([chatId], map: "chatId")
+}
+
+model models {
+  id          Int     @id @default(autoincrement())
+  modelName   String? @db.TinyText
+  startParams String? @db.Text
+}
+
+model apikeys {
+  id         Int          @id @default(autoincrement()) @db.UnsignedInt
+  userId     Int          @db.UnsignedInt
+  key        String       @unique(map: "key") @default("") @db.VarChar(128)
+  expiryDate DateTime     @default(dbgenerated("(curdate() + interval 30 day)")) @db.Date
+  type       apikeys_type @default(vsCode)
+  name       String?      @db.TinyText
+  users      users        @relation(fields: [userId], references: [id], onDelete: Cascade, map: "FK__users")
+
+  @@index([userId], map: "FK__users")
+}
+
+model agent_jobs {
+  id                                               BigInt       @id @default(autoincrement())
+  step_id                                          Int
+  payload                                          Json
+  status                                           String       @default("pending") @db.VarChar(16)
+  attempts                                         Int          @default(0)
+  error                                            String?      @db.Text
+  locked_at                                        DateTime?
+  created_at                                       DateTime     @default(now())
+  next_step_id                                     Int?
+  agent_steps_agent_jobs_next_step_idToagent_steps agent_steps? @relation("agent_jobs_next_step_idToagent_steps", fields: [next_step_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_agent_jobs_agent_steps")
+  agent_steps                                      agent_steps  @relation(fields: [step_id], references: [id], onUpdate: NoAction, map: "fk_agent_jobs_step")
+
+  @@index([status, step_id])
+  @@index([step_id], map: "fk_agent_jobs_step")
+  @@index([next_step_id], map: "FK_agent_jobs_agent_steps")
+}
+
+model agent_steps {
+  id                                              Int          @id @default(autoincrement())
+  name                                            String       @unique @db.VarChar(64)
+  input_schema                                    Json?
+  output_schema                                   Json?
+  agent_jobs_agent_jobs_next_step_idToagent_steps agent_jobs[] @relation("agent_jobs_next_step_idToagent_steps")
+  agent_jobs                                      agent_jobs[]
+}
+
+enum messages_role {
+  user
+  assistant
+  system
+}
+
+enum apikeys_type {
+  vsCode
+}

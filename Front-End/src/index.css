@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  /* Tła */
+  --color-background: #212121;      /* Główne tło aplikacji / strony */
+  --color-tetiary: #2C2C2C;   /* Lekko jaśniejsze tło (np. chmurka z wiadomością, pole tekstowe) */
+  --color-secondary: #363636;  /* Zaznaczenia, hover, wyskakujące okienka */
+  
+  /* Teksty */
+  --color-text-secondary: #ADADAD;   /* Poboczny tekst (np. "Wysłano o 14:00", placeholder) */
+  --color-text-white: #FFFFFF; /* Główny, czytelny tekst użytkownika */
+
+  --color-outline: #808080;
+}
+
+@utility chroma-gradient-text {
+  background-image: linear-gradient(to right, #BDBCBC, #333333);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility chroma-gradient-icon {
+  background-image: linear-gradient(to right, #BDBCBC, #333333);
+  mask-size: contain; /* 'contain' zapobiega ucinaniu krawędzi ikony */
+  mask-position: center;
+  mask-repeat: no-repeat;
+}
+
+#root {
+  @apply w-screen h-screen flex p-0! m-0! overflow-hidden scrollbar-none bg-background;
+}
+
+@utility glass-button {
+  /* Podstawowe style i układ */
+  @apply flex items-center justify-center w-16 h-16 rounded-2xl;
+  
+  /* Efekt szkła */
+  @apply bg-white/[0.02] border border-white/10 backdrop-blur-sm;
+  
+  /* Tekst (kolor ikony) i animacja */
+  @apply text-white/80 transition-all duration-200 ease-in-out;
+  
+  /* Efekt po najechaniu myszką (Hover) */
+  &:hover {
+    @apply bg-white/[0.06] border-white/20 text-white;
+  }
+}
